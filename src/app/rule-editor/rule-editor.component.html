@@ -1,0 +1,178 @@
+
+
+<div *ngIf="editMode === 'form'" class="container">
+  <mat-toolbar color="primary">
+  <button mat-button routerLink="/rules"> <mat-icon>arrow_back</mat-icon></button>
+</mat-toolbar>
+<br>
+  <form [formGroup]="form">
+    <!-- Workflow Name -->
+    <mat-card>
+      <mat-form-field appearance="outline" style="width:100%;">
+        <mat-label>Calculator Name</mat-label>
+        <input matInput formControlName="workflowName">
+      </mat-form-field>
+    </mat-card>
+
+    <!-- Global Params -->
+    <mat-card>
+      <h3>Global Params</h3>
+      <div formArrayName="globalParams">
+        <div *ngFor="let gp of globalParams.controls; let i = index" [formGroupName]="i">
+          <div class="card-header" style="display:flex; align-items:center; gap:10px;">
+            <mat-form-field style="flex:1">
+              <mat-label>Param Name</mat-label>
+              <input matInput formControlName="name">
+            </mat-form-field>
+            <mat-form-field style="flex:1">
+              <mat-label>Select Table</mat-label>
+              <mat-select formControlName="table">
+                <mat-option [value]="null" disabled>Select the table</mat-option>
+                <mat-option *ngFor="let prf of tables" [value]="prf">
+                  {{ prf }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <button mat-icon-button color="warn" (click)="removeGlobalParam(i)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+      <button mat-button (click)="addGlobalParam()">+ Add Global Param</button>
+    </mat-card>
+
+    <!-- Rules Array -->
+    <div formArrayName="rules">
+      <div *ngFor="let r of rules.controls; let i = index" [formGroupName]="i">
+        <mat-card class="rule-card">
+          <!-- Rule Name and Enabled -->
+          <div class="card-header" style="display:flex; align-items:center; gap:10px;">
+            <mat-form-field style="flex:1">
+              <mat-label>Rule Name</mat-label>
+              <input matInput formControlName="ruleName" [readonly]="i === 0 || i === rules.length - 1">
+              <mat-hint *ngIf="i === 0 || i === rules.length - 1">Mandatory rule (cannot be edited)</mat-hint>
+            </mat-form-field>
+            <mat-checkbox formControlName="enabled" [disabled]="i === 0 || i === rules.length - 1">Enabled</mat-checkbox>
+            <button mat-icon-button color="warn" (click)="removeRule(i)" [disabled]="i === 0 || i === rules.length - 1">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+
+          <!-- Rule Code -->
+          <!-- <div class="card-header" style="display:flex; align-items:center; gap:10px;" *ngIf="i !== 0 && i !== rules.length - 1">
+            <mat-form-field style="flex:1">
+              <mat-label>Rule Code</mat-label>
+              <input matInput formControlName="ruleCode">
+            </mat-form-field>
+          </div> -->
+          
+
+          <!-- Error Message -->
+          <mat-form-field style="width:100%" *ngIf="i !== 0 && i !== rules.length - 1">
+            <mat-label>Error Message</mat-label>
+            <input matInput formControlName="errorMessage">
+          </mat-form-field>
+
+          <!-- Local Params -->
+          <div formArrayName="localParams" class="local-params" *ngIf="i !== rules.length - 1">
+            <h4>Local Params</h4>
+            <div *ngFor="let p of getLocalParams(i).controls; let j = index" [formGroupName]="j"
+                 class="param-row" style="display:flex; align-items:center; gap:10px;">
+              <mat-form-field style="width:40%">
+                <mat-label>Param Name</mat-label>
+                <input matInput formControlName="name" [readonly]="i === 0">
+              </mat-form-field>
+              <mat-form-field style="flex:1">
+                <mat-label>Expression</mat-label>
+                <input matInput formControlName="expression" [readonly]="i === 0">
+              </mat-form-field>
+              <button mat-stroked-button color="primary" (click)="openExpressionDialog(i,j)" [disabled]="i === 0">
+                Add Expression
+              </button>
+              <button mat-icon-button color="warn" (click)="removeLocalParam(i,j)" [disabled]="i === 0">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+            <button mat-button (click)="addLocalParam(i)" [disabled]="i === 0">+ Add Param</button>
+          </div>
+          
+           <div *ngIf="i !== 0 && i !== rules.length - 1">
+            <mat-form-field style="width:100%">
+              <mat-label>Rule Expression</mat-label>
+              <input matInput formControlName="expression">
+              <mat-hint>Enter the rule expression (e.g., "true" or a condition)</mat-hint>
+            </mat-form-field>
+            <mat-form-field style="width:100%">
+              <mat-label>Success Event</mat-label>
+              <input matInput formControlName="successEvent">
+              <mat-hint>Optional success event message</mat-hint>
+            </mat-form-field>
+          </div>
+          <!-- Actions for MND2 -->
+          <div formGroupName="actions" *ngIf="i === rules.length - 1" class="actions-section">
+            <h4>Output Settings</h4>
+            <div formGroupName="onSuccess" class="action-row">
+              <mat-form-field style="width:100%">
+                <mat-label>Action Name</mat-label>
+                <input matInput formControlName="name" readonly value="JsonOutput">
+                <mat-hint>Fixed action name (JsonOutput)</mat-hint>
+              </mat-form-field>
+              <div formGroupName="context">
+                <div formGroupName="Value">
+                  <mat-form-field style="width:100%">
+                    <mat-label>Output Variable Name</mat-label>
+                    <input matInput formControlName="outputKey" placeholder="e.g., CalculatedValue" pattern="[a-zA-Z0-9_]+">
+                    <mat-hint>Enter the name for the output variable</mat-hint>
+                  </mat-form-field>
+                  <mat-form-field style="width:100%">
+                    <mat-label>Expression</mat-label>
+                    <input matInput formControlName="Expression" readonly value="CacheService.Get(globalVariable)">
+                    <mat-hint>Fixed expression to retrieve global variable</mat-hint>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Add Rule / Save Buttons -->
+    <div style="margin:16px; display:flex; gap:10px;">
+      <button mat-raised-button color="primary" (click)="addRule()">+ Add Rule</button>
+      <button mat-raised-button color="accent" (click)="save()" [disabled]="saving">Save Workflow</button>
+    </div>
+  </form>
+</div>
+
+<div *ngIf="editMode === 'json'" class="json-action-container" style="display:flex; flex-direction:column; gap:8px; margin:16px 0;">
+  <mat-toolbar color="primary">
+  <button mat-button routerLink="/rules"> <mat-icon>arrow_back</mat-icon></button>
+</mat-toolbar>
+<br>
+  <mat-card style="max-width:450px; margin:32px auto; padding:24px; text-align:center; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius:12px;">
+    <h3 style="margin-bottom:8px;">{{ isNew ? 'New JSON Workflow' : 'Edit JSON Workflow' }}</h3>
+    <p style="color: gray; font-size:0.9rem; margin-bottom:24px;">
+      {{ isNew ? 'Define a new workflow using JSON.' : 'Update the existing workflow.' }}
+    </p>
+    <button mat-raised-button color="primary" (click)="openJsonEditorDialog()" style="display:flex; align-items:center; gap:8px;">
+      <mat-icon>edit</mat-icon>
+      {{ isNew ? 'Create' : 'Update' }}
+    </button>
+  </mat-card>
+</div>
+
+<div *ngIf="editMode === 'flowchart'">
+  <app-flowchart-editor
+    [workflow]="workflowJson"
+    [readonly]="readonly"
+    [tableColumns]="tableColumns"
+    [availableTables]="tables"
+    [mandatoryRuleMND1Name]="mandatoryRuleMND1.ruleName"
+    [mandatoryRuleMND2Name]="mandatoryRuleMND2.ruleName"
+    (workflowUpdated)="workflowJson = $event"
+    (saveWorkflow)="saveFlowchartWorkflow($event)"
+  ></app-flowchart-editor>
+</div>
+

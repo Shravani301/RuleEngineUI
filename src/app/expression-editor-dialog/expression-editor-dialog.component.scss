@@ -1,0 +1,203 @@
+/* Dialog wrapper */
+.expression-dialog {
+  display: flex;
+  gap: 16px;
+  min-width: 850px;
+  max-height: 80vh;           /* scale to viewport height */
+  overflow: hidden;           /* keep flex layout intact */
+  flex-direction: row;
+}
+
+/* Sidebar */
+.expression-sidebar {
+  width: 200px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 8px;
+  border-right: 1px solid #e0e0e0;
+  background: #fafafa;
+}
+
+/* Main editor */
+.expression-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* Expression textarea */
+.editor-field textarea {
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Steps builder area (scrollable) */
+.formula-builder {
+  flex: 1;
+  overflow-y: auto;           /* enable vertical scroll */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+/* Step card */
+.step-card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 8px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Step header */
+.step-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Step body */
+.step-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Condition grid */
+.condition-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+/* Lookup rows */
+.lookup-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lookup-grid > mat-form-field {
+  width: 100%;
+  max-width: 500px;
+}
+
+.lookup-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lookup-row mat-form-field {
+  flex: 1 1 150px;
+  min-width: 120px;
+}
+
+.lookup-row button {
+  flex: 0 0 auto;
+}
+
+/* Loop workflow */
+.loop-workflow-step {
+  h3 {
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  .full-width {
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .param-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+
+    .key-field {
+      flex: 1;
+    }
+
+    .source-field {
+      flex: 1.5;
+    }
+  }
+
+  button[mat-stroked-button] {
+    margin-top: 0.5rem;
+  }
+}
+
+/* Update JSON step */
+.update-json-step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  h4 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .update-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    mat-form-field {
+      flex: 1 1 200px;
+      min-width: 150px;
+    }
+
+    .update-key {
+      flex: 1 1 40%;
+    }
+
+    .update-value {
+      flex: 1 1 50%;
+    }
+
+    button {
+      flex: 0 0 auto;
+      margin-top: 8px;
+    }
+  }
+
+  button[mat-stroked-button] {
+    width: fit-content;
+    align-self: flex-start;
+  }
+}
+
+/* Sticky Save/Cancel buttons */
+::ng-deep mat-dialog-actions {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-top: 1px solid #ddd;
+  z-index: 10;
+}

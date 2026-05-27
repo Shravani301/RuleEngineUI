@@ -1,0 +1,136 @@
+<mat-toolbar color="primary">
+  <button mat-button routerLink="/rules">◀ Back</button>
+</mat-toolbar>
+<br>
+
+<div *ngIf="loading">Loading...</div>
+
+<div *ngIf="!loading && rule">
+  <!-- <h2>{{ rule.workflowJson?.workflowName || rule.ruleName || 'Untitled' }}</h2>
+  <p><strong>Rule ID:</strong> {{ rule.id }}</p>
+
+  <p><strong>Status:</strong>
+    <span [ngClass]="{'active-status': rule.active, 'inactive-status': !rule.active}">
+      {{ rule.active ? 'Active' : 'Inactive' }}
+    </span>
+  </p> -->
+
+  <div *ngIf="mode === 'json'">
+    <h3>Workflow Details (JSON View):</h3>
+    <pre>{{ rule.workflowJson | json }}</pre>
+  </div>
+
+  <div *ngIf="mode === 'form'" class="container">
+    <form [formGroup]="form">
+      <!-- Workflow Name -->
+      <mat-card>
+        <mat-form-field appearance="outline" style="width:100%;">
+          <mat-label>Workflow Name</mat-label>
+          <input matInput formControlName="workflowName" readonly>
+        </mat-form-field>
+      </mat-card>
+
+      <!-- Global Params -->
+      <mat-card>
+        <h3>Global Params</h3>
+        <div formArrayName="globalParams">
+          <div *ngFor="let gp of globalParams.controls; let i = index" [formGroupName]="i">
+            <div class="card-header" style="display:flex; align-items:center; gap:10px;">
+              <mat-form-field style="flex:1">
+                <mat-label>Param Name</mat-label>
+                <input matInput formControlName="name" readonly>
+              </mat-form-field>
+              <mat-form-field style="flex:1">
+                <mat-label>Select Table</mat-label>
+                <mat-select formControlName="table" [disabled]="true">
+                  <mat-option [value]="null" disabled>Select the table</mat-option>
+                  <mat-option *ngFor="let prf of tables" [value]="prf">
+                    {{ prf }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Rules Array -->
+      <div formArrayName="rules">
+        <div *ngFor="let r of rules.controls; let i = index" [formGroupName]="i">
+          <mat-card class="rule-card">
+            <!-- Rule Name and Enabled -->
+            <div class="card-header" style="display:flex; align-items:center; gap:10px;">
+              <mat-form-field style="flex:1">
+                <mat-label>Rule Name</mat-label>
+                <input matInput formControlName="ruleName" readonly>
+                <mat-hint *ngIf="i === 0 || i === rules.length - 1">Mandatory rule (cannot be edited)</mat-hint>
+              </mat-form-field>
+              <mat-checkbox formControlName="enabled" [disabled]="true">Enabled</mat-checkbox>
+            </div>
+
+            <!-- Rule Code -->
+            <div class="card-header" style="display:flex; align-items:center; gap:10px;" *ngIf="i !== 0 && i !== rules.length - 1">
+              <mat-form-field style="flex:1">
+                <mat-label>Rule Code</mat-label>
+                <input matInput formControlName="ruleCode" readonly>
+              </mat-form-field>
+            </div>
+
+            <!-- Error Message -->
+            <mat-form-field style="width:100%" *ngIf="i !== 0 && i !== rules.length - 1">
+              <mat-label>Error Message</mat-label>
+              <input matInput formControlName="errorMessage" readonly>
+            </mat-form-field>
+
+            <!-- Local Params -->
+            <div formArrayName="localParams" class="local-params" *ngIf="i !== rules.length - 1">
+              <h4>Local Params</h4>
+              <div *ngFor="let p of getLocalParams(i).controls; let j = index" [formGroupName]="j"
+                   class="param-row" style="display:flex; align-items:center; gap:10px;">
+                <mat-form-field style="width:40%">
+                  <mat-label>Param Name</mat-label>
+                  <input matInput formControlName="name" readonly>
+                </mat-form-field>
+                <mat-form-field style="flex:1">
+                  <mat-label>Expression</mat-label>
+                  <input matInput formControlName="expression" readonly>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Actions for MND2 -->
+            <div formGroupName="actions" *ngIf="i === rules.length - 1" class="actions-section">
+              <h4>Output Settings</h4>
+              <div formGroupName="onSuccess" class="action-row">
+                <mat-form-field style="width:100%">
+                  <mat-label>Action Name</mat-label>
+                  <input matInput formControlName="name" readonly value="JsonOutput">
+                  <mat-hint>Fixed action name (JsonOutput)</mat-hint>
+                </mat-form-field>
+                <div formGroupName="context">
+                  <div formGroupName="Value">
+                    <mat-form-field style="width:100%">
+                      <mat-label>Output Variable Name</mat-label>
+                      <input matInput formControlName="outputKey" readonly>
+                      <mat-hint>Enter the name for the output variable</mat-hint>
+                    </mat-form-field>
+                    <mat-form-field style="width:100%">
+                      <mat-label>Expression</mat-label>
+                      <input matInput formControlName="Expression" readonly>
+                      <mat-hint>Fixed expression to retrieve global variable</mat-hint>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-card>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="rule.ruleExpressionType">
+    <h3>Expression Type:</h3>
+    <p>{{ rule.ruleExpressionType }}</p>
+  </div>
+</div>

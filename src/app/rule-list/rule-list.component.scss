@@ -1,0 +1,171 @@
+/* Spacer for toolbar */
+.spacer {
+  flex: 1 1 auto;
+  
+}
+.button-container {
+  display: flex;
+  gap: 10px; /* Adjust the gap as needed */
+}
+
+
+/* Container for cards */
+.rule-cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+  padding: 20px;
+}
+
+/* New workflow buttons container */
+.new-workflow-container {
+  display: flex;
+  gap: 15px;
+  padding: 20px;
+}
+
+/* Leverage Material theming for buttons, avoid overriding */
+.new-workflow-container button.mat-raised-button {
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.new-workflow-container button.mat-raised-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Card style with border */
+.rule-card {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  border: 1px solid #ddd;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.rule-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+}
+
+/* Card header */
+mat-card-header {
+  background-color: #f9f9f9;
+  padding: 15px 20px;
+}
+
+mat-card-title {
+  font-size: 1.25em;
+  font-weight: bold;
+  color: #3f51b5; /* Matches Angular Material primary color */
+}
+
+mat-card-subtitle {
+  font-size: 0.9em;
+  color: #666;
+}
+
+/* Card content */
+mat-card-content {
+  padding: 15px 20px;
+}
+
+.active-status {
+  color: #4caf50; /* Green for active */
+  font-weight: 600;
+}
+
+.inactive-status {
+  color: #f44336; /* Red for inactive */
+  font-weight: 600;
+}
+
+/* Card actions */
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 20px;
+  background-color: #f5f5f5;
+}
+
+.card-actions button {
+  flex: none;
+  min-width: 80px;
+}
+
+/* Delete button */
+.delete-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: #f44336; /* Red button */
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.delete-btn:hover {
+  background-color: #d32f2f;
+  transform: translateY(-1px);
+}
+
+.delete-btn mat-icon {
+  font-size: 16px;
+  height: 16px;
+  width: 16px;
+  line-height: 16px;
+}
+
+/* Loading */
+.loading-spinner {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 50px;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 30px 0;
+}
+
+.pagination .page-info {
+  font-weight: bold;
+}
+
+
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .rule-cards-container {
+    grid-template-columns: 1fr; /* Single column on small screens */
+  }
+
+  .new-workflow-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .new-workflow-container button {
+    width: 100%;
+  }
+}

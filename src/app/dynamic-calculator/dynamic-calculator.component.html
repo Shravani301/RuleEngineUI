@@ -1,0 +1,210 @@
+<mat-toolbar color="primary" class="main-toolbar">
+    <mat-icon class="toolbar-icon">calculate</mat-icon>
+    <span class="toolbar-title">
+        {{ config?.configName || 'Dynamic Calculator' }}
+    </span>
+</mat-toolbar>
+
+<div class="app-container">
+  
+    <!-- Dynamic Form -->
+    <ng-container *ngIf="!loading && config; else loadingTpl">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+            <!-- Sections -->
+            <mat-accordion multi>
+                <ng-container *ngFor="let section of config.sections; let i = index">
+
+                    <!-- Repeatable Section -->
+                    <ng-container *ngIf="section.repeatable; else nonRepeatableSection">
+                        <div [formArrayName]="section.key">
+                            <mat-expansion-panel
+                                *ngFor="let secGroup of getFormArray(section.key).controls; let idx = index"
+                                [formGroupName]="idx" class="section-panel" [expanded]="idx === 0">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>
+                                        <mat-icon class="section-icon">folder_open</mat-icon>
+                                        <span class="section-title">
+                                            {{ section.label || section.key }} {{ idx + 1 }}
+                                        </span>
+                                    </mat-panel-title>
+                                </mat-expansion-panel-header>
+
+                                <div class="section-content">
+                                    <ng-container
+                                        *ngTemplateOutlet="renderFields; context: { fields: section.fields, group: secGroup, depth: 0 }"></ng-container>
+                                </div>
+
+                                <div style="text-align:right; margin-top:10px;">
+                                    <button mat-mini-fab color="warn" type="button"
+                                        (click)="removeRepeatableSection(section.key, idx)">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </div>
+                            </mat-expansion-panel>
+
+                            <div style="margin:12px 0; text-align:right;">
+                                <button mat-stroked-button color="accent" type="button"
+                                    (click)="addRepeatableSection(section.key)">
+                                    + Add {{ section.label || section.key }}
+                                </button>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <!-- Non-Repeatable Section -->
+                    <ng-template #nonRepeatableSection>
+                        <mat-expansion-panel [expanded]="i === 0" class="section-panel">
+                            <mat-expansion-panel-header>
+                                <mat-panel-title>
+                                    <mat-icon class="section-icon">folder_open</mat-icon>
+                                    <span class="section-title">{{ section.label || section.key }}</span>
+                                </mat-panel-title>
+                                <mat-panel-description>
+                                    {{ section.fields?.length || 0 }} fields
+                                </mat-panel-description>
+                            </mat-expansion-panel-header>
+
+                            <div class="section-content">
+                                <ng-container
+                                    *ngTemplateOutlet="renderFields; context: { fields: section.fields, group: form.get(section.key), depth: 0 }"></ng-container>
+                            </div>
+                        </mat-expansion-panel>
+                    </ng-template>
+
+                </ng-container>
+            </mat-accordion>
+
+            <!-- Action Buttons -->
+            <div class="action-bar">
+                <button mat-raised-button color="primary" type="submit" class="submit-btn">
+                    <mat-icon>check_circle</mat-icon>
+                    Calculate
+                </button>
+                <button mat-stroked-button type="button" (click)="form.reset()">
+                    <mat-icon>refresh</mat-icon>
+                    Reset
+                </button>
+            </div>
+        </form>
+
+<!-- Live Preview -->
+<mat-expansion-panel class="preview-panel">
+  <mat-expansion-panel-header>
+    <mat-panel-title>
+      <mat-icon>visibility</mat-icon>
+      Live Preview
+    </mat-panel-title>
+  </mat-expansion-panel-header>
+
+  <!-- 🔹 Show wrapped payload instead of raw form -->
+  <pre class="json-preview">{{ result || buildPreview() | json }}</pre>
+</mat-expansion-panel>
+
+    </ng-container>
+
+    <!-- Loading Template -->
+    <ng-template #loadingTpl>
+        <div class="loading-state">
+            <mat-spinner diameter="60"></mat-spinner>
+            <p class="loading-text">Loading configuration...</p>
+        </div>
+    </ng-template>
+
+    <!-- Recursive Field Renderer -->
+    <ng-template #renderFields let-fields="fields" let-group="group" let-depth="depth">
+        <div class="fields-grid" [class.nested-grid]="depth > 0">
+            <ng-container *ngFor="let field of fields">
+
+                <!-- Object -->
+                <div *ngIf="field.type === 'object'" class="field-wrapper full-width">
+                    <mat-expansion-panel class="nested-object-panel">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                <mat-icon class="nested-icon">folder</mat-icon>
+                                {{ field.label || field.key }}
+                            </mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <div [formGroup]="group.get(field.key)" class="nested-content">
+                            <ng-container
+                                *ngTemplateOutlet="renderFields; context: { fields: field.fields, group: group.get(field.key), depth: depth + 1 }"></ng-container>
+                        </div>
+                    </mat-expansion-panel>
+                </div>
+
+                <!-- Array -->
+                <div *ngIf="field.type === 'array'" class="field-wrapper full-width" [formArrayName]="field.key">
+                    <div class="array-container">
+                        <div class="array-header">
+                            <h4 class="array-title"><mat-icon>list</mat-icon>{{ field.label || field.key }}</h4>
+                            <button mat-mini-fab color="accent" type="button" (click)="addToArray(field.key, group)">
+                                <mat-icon>add</mat-icon>
+                            </button>
+                        </div>
+                        <div class="array-items">
+                            <mat-card *ngFor="let arrItem of getArrayItems(group, field.key).controls; let i = index"
+                                [formGroupName]="i" class="array-item-card">
+                                <mat-card-header>
+                                    <mat-card-title>Item {{ i + 1 }}</mat-card-title>
+                                    <button mat-icon-button color="warn" type="button"
+                                        (click)="removeFromArray(field.key, i, group)">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </mat-card-header>
+                                <mat-card-content>
+                                    <ng-container
+                                        *ngTemplateOutlet="renderFields; context: { fields: field.fields, group: arrItem, depth: depth + 1 }"></ng-container>
+                                </mat-card-content>
+                            </mat-card>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primitive Field Types -->
+                <div [ngSwitch]="field.type" class="field-wrapper">
+
+                    <!-- Text -->
+                    <mat-form-field *ngSwitchCase="'text'" appearance="outline" class="full-field">
+                        <mat-label>{{ field.label }}</mat-label>
+                        <input matInput [formControl]="group.get(field.key)"
+                            (keypress)="restrictInput($event, field.validationType)" />
+                    </mat-form-field>
+
+                    <!-- Number -->
+                    <mat-form-field *ngSwitchCase="'number'" appearance="outline" class="full-field">
+                        <mat-label>{{ field.label }}</mat-label>
+                        <input matInput type="text" [formControl]="group.get(field.key)"
+                            (keypress)="restrictInput($event, field.validationType)" />
+                    </mat-form-field>
+
+                    <!-- Date -->
+                    <!-- Date -->
+                    <mat-form-field *ngSwitchCase="'date'" appearance="outline" class="full-field">
+                        <mat-label>{{ field.label }}</mat-label>
+                        <input matInput [matDatepicker]="pickerRef" [formControl]="group.get(field.key)"
+                            placeholder="Select {{ field.label || 'Date' }}" />
+                        <mat-datepicker-toggle matIconSuffix [for]="pickerRef"></mat-datepicker-toggle>
+                        <mat-datepicker #pickerRef></mat-datepicker>
+                    </mat-form-field>
+
+
+                    <!-- Select -->
+                    <mat-form-field *ngSwitchCase="'select'" appearance="outline" class="full-field">
+                        <mat-label>{{ field.label }}</mat-label>
+                        <mat-select [formControl]="group.get(field.key)">
+                            <mat-option *ngFor="let opt of field.options" [value]="opt">{{ opt }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <!-- Boolean -->
+                    <div *ngSwitchCase="'boolean'" class="checkbox-wrapper">
+                        <mat-checkbox [formControl]="group.get(field.key)" color="primary">
+                            {{ field.label }}
+                        </mat-checkbox>
+                    </div>
+                </div>
+
+            </ng-container>
+        </div>
+    </ng-template>
+</div>

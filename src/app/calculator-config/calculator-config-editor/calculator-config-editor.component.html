@@ -1,0 +1,251 @@
+<mat-toolbar color="primary">
+  <button mat-icon-button routerLink="/calculator-configs">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span style="margin-left:8px;">{{ id ? 'Edit' : 'New' }} Calculator Configuration</span>
+</mat-toolbar>
+
+<div class="container">
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="form">
+        <!-- Config Name -->
+        <mat-form-field appearance="outline" style="width:100%">
+          <mat-label>Configuration Name</mat-label>
+          <input matInput formControlName="configName" />
+        </mat-form-field>
+
+        <!-- Section Header -->
+        <div class="section-header">
+          <h3>Sections</h3>
+          <button mat-stroked-button color="accent" type="button" (click)="addSection()">+ Add Section</button>
+        </div>
+
+        <!-- Sections Accordion -->
+        <mat-accordion formArrayName="sections" multi>
+          <mat-expansion-panel *ngFor="let section of sections.controls; let i = index" [formGroupName]="i">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                {{ section.get('label')?.value || section.get('key')?.value || 'Section ' + (i + 1) }}
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <div class="grid">
+              <mat-form-field><input matInput formControlName="key" placeholder="Key" /></mat-form-field>
+              <mat-form-field><input matInput formControlName="label" placeholder="Label" /></mat-form-field>
+              <mat-form-field>
+                <mat-label>Type</mat-label>
+                <mat-select formControlName="type">
+                  <mat-option value="object">Object</mat-option>
+                  <mat-option value="array">Array</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-checkbox formControlName="repeatable">Repeatable</mat-checkbox>
+            </div>
+
+            <!-- Fields Accordion -->
+            <div formArrayName="fields">
+              <mat-accordion multi>
+                <mat-expansion-panel *ngFor="let field of getFields(section).controls; let j = index" [formGroupName]="j">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      {{ field.get('label')?.value || field.get('key')?.value || 'Field ' + (j + 1) }}
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+
+                  <div class="field-content">
+                    <div class="field-row">
+                      <mat-form-field><input matInput formControlName="key" placeholder="Field Key" /></mat-form-field>
+                      <mat-form-field><input matInput formControlName="label" placeholder="Label" /></mat-form-field>
+                      <mat-form-field>
+                        <mat-label>Type</mat-label>
+                        <mat-select formControlName="type">
+                          <mat-option value="text">Text</mat-option>
+                          <mat-option value="number">Number</mat-option>
+                          <mat-option value="boolean">Boolean</mat-option>
+                          <mat-option value="select">Select</mat-option>
+                          <mat-option value="object">Object</mat-option>
+                          <mat-option value="array">Array</mat-option>
+                          <mat-option value="date">Date</mat-option>
+
+                        </mat-select>
+                      </mat-form-field>
+                      <mat-checkbox formControlName="required">Required</mat-checkbox>
+                      <button mat-icon-button color="warn" (click)="removeField(getFields(section), j)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+
+                    <!-- Validation -->
+                    <div *ngIf="['text','number'].includes(field.get('type')?.value)" class="validation-grid">
+                      <mat-form-field>
+                        <mat-label>Validation Rule</mat-label>
+                        <mat-select formControlName="validationType">
+                          <mat-option value="none">None</mat-option>
+                          <mat-option value="letters">Letters Only</mat-option>
+                          <mat-option value="numbers">Numbers Only</mat-option>
+                          <mat-option value="alphanumeric">Alphanumeric</mat-option>
+                          <mat-option value="exact">Exact Length</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+
+                      <mat-form-field *ngIf="field.get('validationType')?.value === 'exact'">
+                        <mat-label>Exact Length</mat-label>
+                        <input matInput type="number" formControlName="exactLength" />
+                      </mat-form-field>
+
+                      <mat-form-field>
+                        <input
+                          matInput
+                          type="number"
+                          formControlName="min"
+                          [placeholder]="field.get('type')?.value === 'text' ? 'Min Length' : 'Min Value'"
+                        />
+                      </mat-form-field>
+
+                      <mat-form-field>
+                        <input
+                          matInput
+                          type="number"
+                          formControlName="max"
+                          [placeholder]="field.get('type')?.value === 'text' ? 'Max Length' : 'Max Value'"
+                        />
+                      </mat-form-field>
+                    </div>
+
+                    <!-- Select Options -->
+                    <div *ngIf="field.get('type')?.value === 'select'" class="option-box">
+                      <h5>Options</h5>
+                      <div formArrayName="options">
+                        <div *ngFor="let opt of getOptions(field).controls; let k = index" class="option-row">
+                          <mat-form-field>
+                            <input matInput [formControlName]="k" placeholder="Option value" />
+                          </mat-form-field>
+                          <button mat-icon-button color="warn" (click)="removeOption(field, k)">
+                            <mat-icon>delete</mat-icon>
+                          </button>
+                        </div>
+                      </div>
+                      <button mat-mini-fab color="primary" (click)="addOption(field)">
+                        <mat-icon>add</mat-icon>
+                      </button>
+                    </div>
+
+                    <!-- Nested Fields Accordion -->
+                    <div *ngIf="['object','array'].includes(field.get('type')?.value)" class="nested-fields">
+                      <h5>Nested {{ field.get('type')?.value }} Fields</h5>
+                      <div formArrayName="fields">
+                        <mat-accordion multi>
+                          <mat-expansion-panel *ngFor="let sub of getFields(field).controls; let s = index" [formGroupName]="s">
+                            <mat-expansion-panel-header>
+                              <mat-panel-title>
+                                {{ sub.get('label')?.value || sub.get('key')?.value || 'Sub Field ' + (s + 1) }}
+                              </mat-panel-title>
+                            </mat-expansion-panel-header>
+
+                            <div class="nested-row">
+                              <mat-form-field><input matInput formControlName="key" placeholder="Sub Key" /></mat-form-field>
+                              <mat-form-field><input matInput formControlName="label" placeholder="Sub Label" /></mat-form-field>
+                              <mat-form-field>
+                                <mat-label>Type</mat-label>
+                                <mat-select formControlName="type">
+                                  <mat-option value="text">Text</mat-option>
+                                  <mat-option value="number">Number</mat-option>
+                                  <mat-option value="boolean">Boolean</mat-option>
+                                  <mat-option value="select">Select</mat-option>
+                                  <mat-option value="object">Object</mat-option>
+                                  <mat-option value="array">Array</mat-option>
+                                  <mat-option value="date">Date</mat-option>
+
+                                </mat-select>
+                              </mat-form-field>
+                              <button mat-icon-button color="warn" (click)="removeNestedField(field, s)">
+                                <mat-icon>delete</mat-icon>
+                              </button>
+                            </div>
+
+                            <!-- Nested Validation -->
+                            <div *ngIf="['text','number'].includes(sub.get('type')?.value)" class="validation-grid">
+                              <mat-form-field>
+                                <mat-label>Validation Rule</mat-label>
+                                <mat-select formControlName="validationType">
+                                  <mat-option value="none">None</mat-option>
+                                  <mat-option value="letters">Letters Only</mat-option>
+                                  <mat-option value="numbers">Numbers Only</mat-option>
+                                  <mat-option value="alphanumeric">Alphanumeric</mat-option>
+                                  <mat-option value="exact">Exact Length</mat-option>
+                                </mat-select>
+                              </mat-form-field>
+
+                              <mat-form-field *ngIf="sub.get('validationType')?.value === 'exact'">
+                                <mat-label>Exact Length</mat-label>
+                                <input matInput type="number" formControlName="exactLength" />
+                              </mat-form-field>
+
+                              <mat-form-field>
+                                <input
+                                  matInput
+                                  type="number"
+                                  formControlName="min"
+                                  [placeholder]="sub.get('type')?.value === 'text' ? 'Min Length' : 'Min Value'"
+                                />
+                              </mat-form-field>
+                              <mat-form-field>
+                                <input
+                                  matInput
+                                  type="number"
+                                  formControlName="max"
+                                  [placeholder]="sub.get('type')?.value === 'text' ? 'Max Length' : 'Max Value'"
+                                />
+                              </mat-form-field>
+                            </div>
+
+                            <!-- ✅ Nested Select Options -->
+                            <div *ngIf="sub.get('type')?.value === 'select'" class="option-box">
+                              <h5>Options</h5>
+                              <div formArrayName="options">
+                                <div *ngFor="let opt of getOptions(sub).controls; let k = index" class="option-row">
+                                  <mat-form-field>
+                                    <input matInput [formControlName]="k" placeholder="Option value" />
+                                  </mat-form-field>
+                                  <button mat-icon-button color="warn" (click)="removeOption(sub, k)">
+                                    <mat-icon>delete</mat-icon>
+                                  </button>
+                                </div>
+                              </div>
+                              <button mat-mini-fab color="primary" (click)="addOption(sub)">
+                                <mat-icon>add</mat-icon>
+                              </button>
+                            </div>
+                          </mat-expansion-panel>
+                        </mat-accordion>
+                      </div>
+                      <button mat-stroked-button color="accent" (click)="addNestedField(field)">+ Add Nested Field</button>
+                    </div>
+                  </div>
+                </mat-expansion-panel>
+              </mat-accordion>
+            </div>
+
+            <div class="section-actions">
+              <button mat-stroked-button color="primary" (click)="addField(getFields(section))">+ Add Field</button>
+              <button mat-stroked-button color="warn" (click)="removeSection(i)">Remove Section</button>
+            </div>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="action-buttons">
+    <button mat-raised-button color="primary" (click)="save()" [disabled]="saving">
+      <mat-icon>save</mat-icon> Save
+    </button>
+    <button mat-stroked-button routerLink="/calculator-configs">Cancel</button>
+  </div>
+
+  <mat-card class="preview-card">
+    <mat-card-title>Live Preview</mat-card-title>
+    <mat-card-content><pre>{{ form.value | json }}</pre></mat-card-content>
+  </mat-card>
+</div>

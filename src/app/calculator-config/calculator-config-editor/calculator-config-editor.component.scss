@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  padding: 16px;
+  background: #f8f9fb;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 20px auto;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+mat-expansion-panel {
+  margin-bottom: 8px;
+}
+
+mat-expansion-panel-header {
+  background: #f0f4f8 !important;
+  border-radius: 4px;
+}
+
+.field-content {
+  padding: 12px;
+  background: #fafafa;
+  border-radius: 6px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.field-row,
+.nested-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.validation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.option-box {
+  background: #f5f7fa;
+  border: 1px solid #dfe3e8;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.nested-fields {
+  background: #f9f9f9;
+  padding: 10px 14px;
+  border-left: 3px solid #90caf9;
+  border-radius: 4px;
+  margin-top: 8px;
+}
+
+.nested-fields mat-expansion-panel {
+  background: #fdfdfd;
+  margin-left: 12px;
+}
+
+.action-buttons {
+  text-align: right;
+  margin-top: 16px;
+}
+
+.preview-card {
+  margin-top: 16px;
+}
+
+pre {
+  background: #1e1e1e;
+  color: #d4d4d4;
+  padding: 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  overflow-x: auto;
+  font-family: 'Fira Code', monospace;
+}

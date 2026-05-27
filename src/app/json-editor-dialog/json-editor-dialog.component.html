@@ -1,0 +1,12 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+<mat-dialog-content>
+  <mat-form-field appearance="outline" style="width:100%;">
+    <mat-label>Workflow JSON</mat-label>
+    <textarea matInput rows="20" [(ngModel)]="jsonString" placeholder='Enter valid JSON for the workflow'></textarea>
+  </mat-form-field>
+  <mat-error *ngIf="error">{{ error }}</mat-error>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="save()">Save</button>
+</mat-dialog-actions>

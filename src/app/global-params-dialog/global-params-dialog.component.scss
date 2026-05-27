@@ -1,0 +1,46 @@
+/* Global Parameters Dialog Styles */
+.global-params-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px; // Space between parameter cards
+  padding-bottom: 12px;
+}
+
+.param-card {
+  transition: box-shadow 0.3s ease;
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); // Subtle lift on hover
+  }
+}
+
+.param-row-content {
+  display: flex;
+  align-items: center;
+  gap: 16px; // Space between fields in a row
+  padding: 12px 16px; // Padding inside the card
+
+  // Flexible sizing for form fields
+  .param-name-field { flex: 2; min-width: 180px; }
+  .param-table-field { flex: 2; min-width: 180px; }
+  .param-expression-field { flex: 3; min-width: 200px; }
+
+  .mat-form-field {
+    // Reduce default bottom margin of Angular Material form fields
+    margin-bottom: 0 !important;
+  }
+}
+
+.param-actions {
+  flex-shrink: 0;
+  margin-left: auto; // Pushes the delete button to the right
+}
+
+.add-param-button {
+  margin-top: 10px;
+}
+
+.dialog-actions-footer {
+  // Ensure actions are well-separated from content
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+}

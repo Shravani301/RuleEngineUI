@@ -1,0 +1,82 @@
+<mat-toolbar color="primary">
+  <span>Rules</span>
+  <span class="spacer"></span>
+
+  <div class="button-container">
+    <button mat-raised-button color="accent" (click)="goToCalculatorConfigs()">
+      Manage Calculator Configs
+    </button>
+    <button mat-raised-button color="accent" (click)="goToPremiumCalculator()">
+      Calculate Premium
+    </button>
+  </div>
+</mat-toolbar>
+
+<div class="new-workflow-container">
+  <button mat-raised-button color="accent" (click)="createNew('form')">+ New Calculator (Form)</button>
+  <button mat-raised-button color="accent" (click)="createNew('json')">+ New Calculator (JSON)</button>
+  <button mat-raised-button color="accent" (click)="createNew('flowchart')">+ New Calculator (Flowchart)</button>
+</div>
+
+<!-- Loading Spinner -->
+<div *ngIf="loading" class="loading-spinner">Loading...</div>
+
+<!-- Cards -->
+<div *ngIf="!loading && rules.length > 0" class="rule-cards-container">
+  <mat-card *ngFor="let r of rules" class="rule-card">
+    <button class="delete-btn" (click)="delete(r.id)">
+      <mat-icon>delete</mat-icon> Delete
+    </button>
+
+    <mat-card-header>
+      <mat-card-title>{{ r.workflowJson?.workflowName || r.ruleName || 'Untitled' }}</mat-card-title>
+      <mat-card-subtitle>Rule ID: {{ r.id }}</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <p>
+        <strong>Status:</strong>
+        <span [ngClass]="{'active-status': r.active, 'inactive-status': !r.active}">
+          {{ r.active ? 'Active' : 'Inactive' }}
+        </span>
+      </p>
+    </mat-card-content>
+
+    <mat-card-actions class="card-actions">
+      <button mat-stroked-button [matMenuTriggerFor]="viewMenu">View</button>
+      <mat-menu #viewMenu="matMenu">
+        <button mat-menu-item (click)="view(r.id, 'form')">View as Form</button>
+        <button mat-menu-item (click)="view(r.id, 'json')">View as JSON</button>
+        <button mat-menu-item (click)="view(r.id, 'flowchart')">View as Flowchart</button> <!-- ✅ Added -->
+      </mat-menu>
+
+      <button mat-stroked-button [matMenuTriggerFor]="editMenu">Edit</button>
+      <mat-menu #editMenu="matMenu">
+        <button mat-menu-item (click)="edit(r.id, 'form')">Edit with Form</button>
+        <button mat-menu-item (click)="edit(r.id, 'json')">Edit with JSON</button>
+        <button mat-menu-item (click)="edit(r.id, 'flowchart')">Edit with Flowchart</button> <!-- ✅ Added -->
+      </mat-menu>
+    </mat-card-actions>
+
+  </mat-card>
+</div>
+
+<!-- Empty State -->
+<div *ngIf="!loading && rules.length === 0" class="no-rules">
+  No rules found.
+</div>
+
+<!-- Pagination -->
+<div *ngIf="!loading && totalPages > 0" class="pagination">
+  <button mat-icon-button (click)="prevPage()" [disabled]="page === 1">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+
+  <span class="page-info">
+    Page {{ page }} of {{ totalPages }} (Total: {{ totalCount }})
+  </span>
+
+  <button mat-icon-button (click)="nextPage()" [disabled]="page === totalPages">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>

@@ -1,0 +1,286 @@
+<mat-toolbar class="flowchart-toolbar mat-elevation-z4" color="primary">
+  <div class="toolbar-left">
+    <button mat-icon-button routerLink="/rules" matTooltip="Back to Rules">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span class="toolbar-title">
+      <mat-icon>schema</mat-icon>
+      Rule Editor
+    </span>
+  </div>
+
+  <div class="toolbar-actions">
+    <button mat-raised-button color="accent" (click)="addRule()" [disabled]="readonly">
+      <mat-icon>add_circle_outline</mat-icon>
+      Add Rule
+    </button>
+
+    <button
+      mat-stroked-button
+      color="warn"
+      (click)="deleteSelectedRule()"
+      [disabled]="selectedNodeIndex === null || readonly"
+    >
+      <mat-icon>delete</mat-icon>
+      Delete
+    </button>
+
+    <button mat-flat-button class="save-btn" (click)="saveFlowchart()" [disabled]="readonly">
+      <mat-icon>save</mat-icon>
+      Save
+    </button>
+  </div>
+</mat-toolbar>
+
+
+<div class="main-container">
+  <!-- ================= Graph Section ================= -->
+  <div class="graph-wrapper">
+    <div class="graph-scroll">
+      <div class="graph-inner">
+        <ngx-graph
+          class="chart-container"
+          [nodes]="nodes"
+          [links]="links"
+          [update$]="update$"
+          [layoutSettings]="layoutSettings"
+          [panOnZoom]="true"
+          [enableZoom]="true"
+          [autoCenter]="true"
+          (select)="onNodeClick($event)"
+        >
+          <ng-template #nodeTemplate let-node>
+            <svg:g
+              class="node-group"
+              [class.selected]="selectedNodeIndex === node.data.originalIndex"
+            >
+              <svg:rect
+                [attr.width]="node.dimension?.width || 220"
+                [attr.height]="90"
+                rx="10"
+                ry="10"
+              ></svg:rect>
+
+              <svg:foreignObject
+                [attr.x]="8"
+                [attr.y]="8"
+                [attr.width]="(node.dimension?.width || 220) - 16"
+                [attr.height]="90 - 16"
+                pointer-events="none"
+              >
+                <div xmlns="http://www.w3.org/1999/xhtml" class="node-fo">
+                  <div class="node-step">{{ node.data.stepLabel }}</div>
+                  <div class="node-title">{{ node.data.ruleName }}</div>
+                </div>
+              </svg:foreignObject>
+            </svg:g>
+          </ng-template>
+
+          <ng-template #linkTemplate let-link>
+            <svg:g class="edge">
+              <svg:path
+                class="line"
+                stroke-width="2.5"
+                marker-end="url(#arrow)"
+              ></svg:path>
+            </svg:g>
+          </ng-template>
+
+          <ng-template #defsTemplate>
+            <svg:defs>
+              <svg:marker
+                id="arrow"
+                viewBox="0 -5 10 10"
+                refX="10"
+                refY="0"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto"
+              >
+                <svg:path d="M0,-5L10,0L0,5" class="arrow-head"></svg:path>
+              </svg:marker>
+            </svg:defs>
+          </ng-template>
+        </ngx-graph>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Inspector Section ================= -->
+  <div class="inspector-wrapper">
+    <div class="inspector-scroll">
+      
+      <!-- 🔹 Workflow Name -->
+   <ng-container *ngIf="workflow">
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Calculation Name</mat-label>
+    <input
+      matInput
+      [(ngModel)]="workflow.workflowName"
+      placeholder="Enter Calculation name"
+    />
+  </mat-form-field>
+</ng-container>
+
+      <!-- 🔹 Global Params Section -->
+      <div class="global-params-container">
+        <h3>Global Parameters</h3>
+        <ng-container *ngIf="workflow?.globalParams?.length; else noGlobals">
+          <div
+            class="global-param-row"
+            *ngFor="let param of workflow?.globalParams"
+          >
+            <mat-form-field appearance="outline" class="param-name">
+              <mat-label>Name</mat-label>
+              <input matInput [value]="param.name" readonly />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="param-expression">
+              <mat-label>Expression</mat-label>
+              <textarea
+                matInput
+                [value]="param.expression"
+                readonly
+                rows="3"
+                style="resize: vertical; font-family: monospace;"
+              ></textarea>
+            </mat-form-field>
+          </div>
+        </ng-container>
+
+        <ng-template #noGlobals>
+          <p class="no-globals-text">No global parameters defined yet.</p>
+        </ng-template>
+
+        <button
+          mat-stroked-button
+          color="primary"
+          type="button"
+          (click)="openGlobalParamsDialog()"
+        >
+          <mat-icon>tune</mat-icon> Manage Global Params
+        </button>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- 🔹 Rule Edit Section -->
+      <ng-container *ngIf="selectedNodeIndex !== null; else noRuleSelected">
+        <h3>Edit Rule</h3>
+
+        <form [formGroup]="ruleForm" class="rule-form">
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Rule Name</mat-label>
+            <input
+              matInput
+              formControlName="ruleName"
+              [readonly]="isMandatory(selectedNodeIndex!)"
+            />
+            <mat-hint *ngIf="isMandatory(selectedNodeIndex!)" style="color:#777;">
+              Mandatory rule — cannot be renamed or disabled.
+            </mat-hint>
+          </mat-form-field>
+
+          <mat-checkbox
+            formControlName="enabled"
+            [disabled]="isMandatory(selectedNodeIndex!)"
+          >
+            Enabled
+          </mat-checkbox>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Error Message</mat-label>
+            <input matInput formControlName="errorMessage" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Expression</mat-label>
+            <input matInput formControlName="expression" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Success Event</mat-label>
+            <input matInput formControlName="successEvent" />
+          </mat-form-field>
+
+          <h4>Local Params</h4>
+          <div formArrayName="localParams" class="local-params-list">
+            <div
+              *ngFor="let p of localParamsFA.controls; let i = index"
+              [formGroupName]="i"
+              class="param-row"
+            >
+              <mat-form-field appearance="outline" class="param-name">
+                <mat-label>Name</mat-label>
+                <input matInput formControlName="name" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="param-expression">
+                <mat-label>Expression</mat-label>
+                <textarea
+                  matInput
+                  formControlName="expression"
+                  rows="4"
+                  class="param-textarea"
+                ></textarea>
+              </mat-form-field>
+
+              <div class="param-buttons">
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  type="button"
+                  (click)="openExpressionDialog(i)"
+                >
+                  Edit
+                </button>
+                <button
+                  mat-icon-button
+                  color="warn"
+                  type="button"
+                  (click)="removeLocalParam(i)"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="addLocalParam()"
+          >
+            + Add Param
+          </button>
+
+          <div class="action-buttons">
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              (click)="saveInspectorToRule()"
+            >
+              Save
+            </button>
+            <button
+              mat-stroked-button
+              color="accent"
+              type="button"
+              (click)="clearInspector()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </ng-container>
+
+      <ng-template #noRuleSelected>
+        <h3>No rule selected</h3>
+        <p>Click on a node to edit it here.</p>
+      </ng-template>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<div class="expression-editor-wrapper">
+  <textarea
+  [value]="control?.value"
+  (input)="onValueChange($any($event.target).value)"
+  rows="5"
+  class="expression-textarea"
+  placeholder="Enter your expression here">
+</textarea>
+
+
+  <div class="expression-helper">
+    <h4>Insert Variables / Functions</h4>
+
+    <div *ngIf="availableGlobals.length">
+      <strong>Global Params:</strong>
+      <button mat-button *ngFor="let g of availableGlobals" (click)="insertAtCursor(g.name)">{{ g.name }}</button>
+    </div>
+
+    <div *ngIf="availableLocals.length">
+      <strong>Local Params:</strong>
+      <button mat-button *ngFor="let l of availableLocals" (click)="insertAtCursor(l.name)">{{ l.name }}</button>
+    </div>
+
+    <div *ngIf="availableFunctions.length">
+      <strong>Functions:</strong>
+      <button mat-button *ngFor="let f of availableFunctions" (click)="insertAtCursor(f)">{{ f }}</button>
+    </div>
+  </div>
+</div>

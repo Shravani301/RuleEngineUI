@@ -1,0 +1,78 @@
+<mat-toolbar color="primary">
+  <span>Calculator Configurations</span>
+  <span class="spacer"></span>
+
+  <button mat-raised-button color="accent" (click)="create()">
+    <mat-icon>add</mat-icon>
+    New Configuration
+  </button>
+</mat-toolbar>
+
+<!-- Loader -->
+<div *ngIf="loading" class="loading-spinner">
+  Loading configurations...
+</div>
+
+<!-- Cards Container -->
+<div *ngIf="!loading && rows.length > 0" class="config-cards-container">
+  <mat-card *ngFor="let r of rows" class="config-card">
+    <button class="delete-btn" (click)="delete(r)">
+      <mat-icon>delete</mat-icon> Delete
+    </button>
+
+    <mat-card-header>
+      <mat-card-title>{{ r.configName || 'Untitled Config' }}</mat-card-title>
+      <mat-card-subtitle>Config ID: {{ r.id }}</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <p>
+        <strong>Status:</strong>
+        <span [ngClass]="{ 'active-status': r.active, 'inactive-status': !r.active }">
+          {{ r.active ? 'Active' : 'Inactive' }}
+        </span>
+      </p>
+
+      <p>
+        <strong>Last Updated:</strong>
+        {{ r.updatedAt ? (r.updatedAt | date: 'medium') : '-' }}
+      </p>
+    </mat-card-content>
+
+    <mat-card-actions class="card-actions">
+      <button mat-stroked-button color="primary" (click)="edit(r)">
+        <mat-icon>edit</mat-icon>
+        Edit
+      </button>
+
+      <button mat-stroked-button color="accent" (click)="view(r)">
+        <mat-icon>visibility</mat-icon>
+        View
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>
+
+<!-- Empty State -->
+<div *ngIf="!loading && rows.length === 0" class="no-configs">
+  <mat-icon>folder_open</mat-icon>
+  <p>No configurations found.</p>
+  <button mat-raised-button color="accent" (click)="create()">
+    <mat-icon>add</mat-icon> Create First Config
+  </button>
+</div>
+
+<!-- Pagination -->
+<div *ngIf="!loading && totalPages > 0" class="pagination">
+  <button mat-icon-button (click)="prevPage()" [disabled]="page === 1">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+
+  <span class="page-info">
+    Page {{ page }} of {{ totalPages }} (Total: {{ totalCount }})
+  </span>
+
+  <button mat-icon-button (click)="nextPage()" [disabled]="page === totalPages">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>

@@ -1,0 +1,263 @@
+<h2 mat-dialog-title>Expression Editor</h2>
+
+<mat-dialog-content class="expression-dialog">
+  <!-- Sidebar -->
+  <div class="expression-sidebar">
+    <h3>Formula Builder</h3>
+    <button mat-stroked-button color="primary" (click)="addStep()">+ Add Step</button>
+  </div>
+
+  <!-- Main Editor -->
+  <div class="expression-editor">
+    <!-- Raw Expression -->
+    <mat-form-field class="editor-field">
+      <mat-label>Expression</mat-label>
+      <textarea matInput [(ngModel)]="expression" readonly></textarea>
+      <mat-hint>Generated expression (read-only)</mat-hint>
+    </mat-form-field>
+
+    <!-- Steps Builder -->
+    <div class="formula-builder">
+      <div *ngFor="let step of formula; let i = index" class="step-card">
+        <!-- Header -->
+        <div class="step-header">
+          <mat-form-field>
+            <mat-label>Step Type</mat-label>
+            <mat-select [(ngModel)]="step.type" (selectionChange)="onStepTypeChange(step)">
+              <mat-option value="condition">Condition</mat-option>
+              <mat-option value="lookup">Lookup</mat-option>
+              <mat-option value="cacheSet">Set Global Variable</mat-option>
+              <mat-option value="cacheGet">Get Global Variable</mat-option>
+              <mat-option value="cacheSetDecimal">Set Decimal Variable</mat-option>
+              <mat-option value="cacheGetDecimal">Get Decimal Variable</mat-option>
+              <mat-option value="cacheGetAny">Get Any Variable</mat-option>
+              <mat-option value="loopWorkflow">Loop Workflow Call</mat-option>
+              <mat-option value="aggregate">Aggregate</mat-option>
+              <mat-option value="updateJson">Update JSON</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-icon-button color="warn" (click)="removeStep(i)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+
+        <!-- Condition -->
+        <div *ngIf="step.type === 'condition'" class="step-body">
+          <div *ngFor="let c of step.conditions; let idx = index" class="condition-group">
+            <mat-form-field>
+              <mat-label>If</mat-label>
+              <input matInput [(ngModel)]="c.if">
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Then</mat-label>
+              <input matInput [(ngModel)]="c.then">
+            </mat-form-field>
+
+            <button mat-icon-button color="warn" *ngIf="step.conditions!.length > 1"
+              (click)="step.conditions!.splice(idx, 1)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+
+          <button mat-stroked-button color="primary" (click)="step.conditions!.push({if:'', then:''})">
+            + Add Condition
+          </button>
+
+          <mat-form-field class="mt-4">
+            <mat-label>Else</mat-label>
+            <input matInput [(ngModel)]="step.else">
+          </mat-form-field>
+        </div>
+
+        <!-- Lookup -->
+        <div *ngIf="step.type === 'lookup'" class="step-body lookup-grid">
+          <mat-form-field>
+            <mat-label>Global Parameter</mat-label>
+            <mat-select [(ngModel)]="step.lookup!.globalParam" (selectionChange)="updateLookupTable(step)">
+              <mat-option value="">Select Parameter</mat-option>
+              <mat-option *ngFor="let g of availableGlobals" [value]="g.name">{{ g.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <div *ngFor="let m of step.lookup!.match; let k=index" class="lookup-row">
+            <mat-form-field>
+              <mat-label>Column</mat-label>
+              <mat-select [(ngModel)]="m.column">
+                <mat-option *ngFor="let c of getColumnsForGlobalParam(step.lookup!.globalParam)" [value]="c.name">
+                  {{ c.name }} ({{ c.dataType }})
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Operator</mat-label>
+              <mat-select [(ngModel)]="m.operator">
+                <mat-option *ngFor="let op of getOperatorsForMatch(step.lookup!.globalParam, m.column)" [value]="op">
+                  {{ op }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Value</mat-label>
+              <mat-select [(ngModel)]="m.value">
+                <mat-option *ngFor="let local of availableLocals" [value]="local.name">{{ local.name }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <button mat-icon-button color="warn" (click)="step.lookup!.match.splice(k,1)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+
+          <button mat-stroked-button color="primary"
+            (click)="step.lookup!.match.push({column:'', value:'', operator:'=='})">
+            + Add Condition
+          </button>
+
+          <mat-form-field>
+            <mat-label>Return Column</mat-label>
+            <mat-select [(ngModel)]="step.lookup!.returnColumn">
+              <mat-option *ngFor="let c of getColumnsForGlobalParam(step.lookup!.globalParam)" [value]="c.name">
+                {{ c.name }} ({{ c.dataType }})
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Cache Set / SetDecimal -->
+        <div *ngIf="step.type === 'cacheSet' || step.type === 'cacheSetDecimal'" class="step-body">
+          <mat-form-field>
+            <mat-label>Cache Key</mat-label>
+            <input matInput [(ngModel)]="step.cacheKey" value="globalVariable" readonly>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Value Expression</mat-label>
+            <mat-select [(ngModel)]="step.valueExpression">
+              <mat-option *ngFor="let l of availableLocals" [value]="l.name">{{ l.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Cache Get / GetDecimal / GetAny -->
+        <div *ngIf="step.type === 'cacheGet' || step.type === 'cacheGetDecimal' || step.type === 'cacheGetAny'"
+          class="step-body">
+          <mat-form-field>
+            <mat-label>Cache Key</mat-label>
+            <input matInput [(ngModel)]="step.cacheKey" value="globalVariable" readonly>
+          </mat-form-field>
+        </div>
+
+<!-- Loop Workflow -->
+<div *ngIf="step.type === 'loopWorkflow'" class="step-body loop-workflow-step">
+  <h3>Loop Workflow Call</h3>
+
+  <mat-form-field appearance="fill" class="full-width">
+    <mat-label>Array Field</mat-label>
+    <mat-select [(ngModel)]="step.arrayField">
+      <mat-option *ngFor="let f of availableFields" [value]="f">{{ f }}</mat-option>
+    </mat-select>
+    <mat-hint>Select the array to loop over (e.g., members)</mat-hint>
+  </mat-form-field>
+
+  <mat-form-field appearance="fill" class="full-width">
+    <mat-label>Item Variable Name</mat-label>
+    <input matInput [(ngModel)]="step.itemVar" placeholder="e.g., member">
+    <mat-hint>Name to reference each item inside the loop</mat-hint>
+  </mat-form-field>
+
+  <mat-form-field appearance="fill" class="full-width">
+    <mat-label>Workflow Name</mat-label>
+    <mat-select [(ngModel)]="step.workflowName">
+      <mat-option *ngFor="let w of availableWorkflows" [value]="w">{{ w }}</mat-option>
+    </mat-select>
+    <mat-hint>Select the workflow to execute for each item</mat-hint>
+  </mat-form-field>
+
+  <h4>Input Payload Fields</h4>
+  <div *ngFor="let field of step.inputFields; let fidx = index" class="param-row">
+    <mat-form-field appearance="fill" class="key-field">
+      <mat-label>Key</mat-label>
+      <input matInput [(ngModel)]="field.key" placeholder="e.g., memberDetails">
+    </mat-form-field>
+    <mat-form-field appearance="fill" class="source-field">
+      <mat-label>Source Field</mat-label>
+      <mat-select [(ngModel)]="field.sourceField">
+        <mat-option *ngFor="let f of availableFields" [value]="f">{{ f }}</mat-option>
+        <mat-option value="workflowData">Entire Input</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button mat-icon-button color="warn" (click)="removeInputField(step, fidx)">
+      <mat-icon>delete</mat-icon>
+    </button>
+  </div>
+  <button mat-stroked-button color="primary" (click)="addInputField(step)">
+    + Add Field
+  </button>
+</div>
+
+        <!-- Aggregate -->
+        <div *ngIf="step.type === 'aggregate'" class="step-body">
+          <mat-form-field>
+            <mat-label>Array Variable</mat-label>
+            <mat-select [(ngModel)]="step.arrayField">
+              <mat-option *ngFor="let l of availableLocals" [value]="l.name">{{ l.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Field to Aggregate</mat-label>
+            <input matInput [(ngModel)]="step.selectorField" placeholder="e.g., premium">
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Aggregation</mat-label>
+            <mat-select [(ngModel)]="step.agg">
+              <mat-option value="Sum">Sum</mat-option>
+              <mat-option value="Average">Average</mat-option>
+              <mat-option value="Min">Min</mat-option>
+              <mat-option value="Max">Max</mat-option>
+              <mat-option value="Count">Count</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Update JSON -->
+        <div *ngIf="step.type === 'updateJson'" class="step-body update-json-step">
+
+          <h4>Properties to Update</h4>
+
+          <div *ngFor="let upd of step.updates; let uidx = index" class="update-row">
+            <mat-form-field appearance="fill" class="update-key">
+              <mat-label>Property Name</mat-label>
+              <input matInput [(ngModel)]="upd.path" placeholder="e.g., totalPremium" required>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="update-value">
+              <mat-label>Value Source</mat-label>
+              <mat-select [(ngModel)]="upd.valueSource" required>
+                <mat-option *ngFor="let l of availableLocals" [value]="l.name">{{ l.name }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <button mat-icon-button color="warn" *ngIf="step.updates!.length > 1" (click)="removeUpdate(step, uidx)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+
+          <button mat-stroked-button color="primary" (click)="addUpdate(step)">
+            + Add Property
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="saveFormula()">Save</button>
+</mat-dialog-actions>

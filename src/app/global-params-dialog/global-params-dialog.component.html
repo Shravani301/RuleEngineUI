@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>⚙️ Global Parameters</h2>
+
+<mat-dialog-content [formGroup]="form" style="min-width: 650px; max-height: 70vh; overflow-y: auto;">
+
+  <div formArrayName="globalParams" class="global-params-list">
+    <mat-card *ngFor="let gp of globalParams.controls; let i = index" [formGroupName]="i" class="param-card">
+      <mat-card-content class="param-row-content">
+        <mat-form-field appearance="outline" class="param-name-field">
+          <mat-label>Parameter Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g., Target_Revenue">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="param-table-field">
+          <mat-label>Data Source Table</mat-label>
+          <mat-select formControlName="table">
+            <mat-option *ngFor="let t of availableTables" [value]="t">{{ t }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="param-expression-field">
+          <mat-label>Default Value / Expression</mat-label>
+          <input matInput formControlName="expression" placeholder="e.g., 5000000 or TODAY()">
+        </mat-form-field>
+
+        <div class="param-actions">
+          <button mat-icon-button color="warn" (click)="removeParam(i)" matTooltip="Remove Parameter">
+            <mat-icon>delete_forever</mat-icon>
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <button mat-flat-button color="accent" (click)="addParam()" class="add-param-button">
+    <mat-icon>add_circle_outline</mat-icon> + Add New Parameter
+  </button>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions-footer">
+  <button mat-button (click)="cancel()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="save()">Save Changes</button>
+</mat-dialog-actions>
